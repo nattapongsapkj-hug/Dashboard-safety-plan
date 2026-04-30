@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safety Master Plan Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --sidebar-bg: #1e3a5f;
+  --card: #ffffff;
+  --card2: #f8fafc;
+  --border: #e2e8f0;
+  --accent1: #1d6fa4;
+  --accent2: #7c3aed;
+  --accent3: #10b981;
+  --accent4: #f59e0b;
+  --accent5: #ef4444;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --text-dim: #475569;
+  --plan-color: #3b82f6;
+  --action-color: #10b981;
+  --done-color: #22c55e;
+  --pending-color: #f59e0b;
+  --sidebar-width: 280px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ===== SIDEBAR ===== */
+#sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+#sidebar::-webkit-scrollbar { width:4px; }
+#sidebar::-webkit-scrollbar-track { background: transparent; }
+#sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius:2px; }
+
+.sidebar-header {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  background: linear-gradient(135deg, #1e3a5f 0%, #1a3252 100%);
+}
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent1), var(--accent2));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.logo-text { font-family: 'Kanit', sans-serif; font-size: 14px; font-weight: 700; color: #7dd3fc; letter-spacing: 1px; }
+.logo-sub { font-size: 10px; color: #93c5fd; }
+
+.year-selector { margin-top: 8px; }
+.year-selector label { font-size: 11px; color: #93c5fd; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.year-selector select {
+  width: 100%;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #e0f2fe;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: 'Kanit', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237dd3fc' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.sidebar-section { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-section-title { font-size: 10px; color: #93c5fd; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 10px; }
+
+.filter-group { margin-bottom: 10px; }
+.filter-group label { font-size: 11px; color: #bfdbfe; display: block; margin-bottom: 4px; }
+.filter-group select, .filter-group input {
+  width: 100%;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #e0f2fe;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: 'Sarabun', sans-serif;
+}
+.filter-group select option { background: #1e3a5f; color: #e0f2fe; }
+.filter-group select:focus, .filter-group input:focus { outline: none; border-color: #7dd3fc; }
+
+.btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: 'Sarabun', sans-serif;
+  transition: all 0.2s;
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+.btn-primary { background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; font-weight: 600; }
+.btn-success { background: linear-gradient(135deg, var(--accent3), #059669); color: #fff; font-weight: 600; }
+.btn-danger { background: rgba(239,68,68,0.15); color: var(--accent5); border: 1px solid rgba(239,68,68,0.3); }
+.btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+.sidebar-nav { padding: 12px 16px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #bfdbfe;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+}
+.nav-item:hover, .nav-item.active { background: rgba(125,211,252,0.15); color: #7dd3fc; }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+/* ===== MAIN ===== */
+#main {
+  flex: 1;
+  overflow-y: auto;
+  height: 100vh;
+  background: var(--bg);
+}
+#main::-webkit-scrollbar { width: 6px; }
+#main::-webkit-scrollbar-track { background: transparent; }
+#main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.main-header {
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 5;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.main-title { font-family: 'Kanit', sans-serif; font-size: 20px; font-weight: 700; }
+.main-title span { color: var(--accent1); }
+.header-actions { display: flex; gap: 8px; }
+.btn-sm {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: 'Sarabun', sans-serif;
+  transition: all 0.2s;
+}
+.btn-sm:hover { border-color: var(--accent1); color: var(--accent1); }
+.btn-sm.active { background: var(--accent1); color: #000; border-color: var(--accent1); font-weight: 700; }
+
+.content-area { padding: 20px 28px; }
+
+/* ===== SECTIONS ===== */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ===== KPI CARDS ===== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.kpi-card:hover { transform: translateY(-2px); }
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.kpi-card.blue::before { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+.kpi-card.green::before { background: linear-gradient(90deg, var(--accent3), #0d9488); }
+.kpi-card.yellow::before { background: linear-gradient(90deg, var(--accent4), #d97706); }
+.kpi-card.red::before { background: linear-gradient(90deg, var(--accent5), #dc2626); }
+.kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.kpi-value { font-family: 'Kanit', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; }
+.kpi-card.blue .kpi-value { color: var(--accent1); }
+.kpi-card.green .kpi-value { color: var(--accent3); }
+.kpi-card.yellow .kpi-value { color: var(--accent4); }
+.kpi-card.red .kpi-value { color: var(--accent5); }
+.kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.kpi-icon { position: absolute; right: 14px; top: 14px; font-size: 28px; opacity: 0.15; }
+
+/* ===== CHARTS ===== */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.chart-title { font-family: 'Kanit', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+.chart-title span { color: var(--accent1); font-size: 12px; font-weight: 400; margin-left: 6px; }
+.chart-wrap { position: relative; height: 220px; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.progress-title { font-family: 'Kanit', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+.progress-row { margin-bottom: 12px; }
+.progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.progress-name { font-size: 12px; color: var(--text-dim); }
+.progress-pct { font-size: 12px; font-weight: 600; font-family: 'Kanit', sans-serif; }
+.progress-bar-bg { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+
+/* ===== TABLE ===== */
+.table-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.table-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--card2); }
+.table-header-title { font-family: 'Kanit', sans-serif; font-size: 14px; font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+  color: var(--text);
+}
+tr:hover td { background: #f8fafc; }
+tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-blue { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+.badge-green { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.badge-yellow { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+.badge-purple { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+.badge-red { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.badge-gray { background: rgba(100,116,139,0.15); color: #94a3b8; border: 1px solid rgba(100,116,139,0.3); }
+
+.month-cell {
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  margin: 1px;
+  cursor: pointer;
+}
+.month-plan { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); }
+.month-done { background: rgba(16,185,129,0.25); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+.month-empty { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+
+.action-btn {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s;
+  margin-right: 3px;
+  font-family: 'Sarabun', sans-serif;
+}
+.action-edit { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.action-delete { background: rgba(239,68,68,0.15); color: #f87171; }
+.action-edit:hover { background: rgba(59,130,246,0.3); }
+.action-delete:hover { background: rgba(239,68,68,0.3); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  width: 600px;
+  max-width: 95vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.modal-title { font-family: 'Kanit', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--accent1); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.8px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'Sarabun', sans-serif;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--accent1); box-shadow: 0 0 0 2px rgba(29,111,164,0.15);
+}
+.form-group textarea { resize: vertical; min-height: 70px; }
+.month-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; }
+.month-checkbox {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 2px;
+  cursor: pointer;
+}
+.month-checkbox span { font-size: 10px; color: var(--text-muted); }
+.month-checkbox input { display: none; }
+.month-btn {
+  width: 36px; height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--text-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+.month-btn.selected { background: rgba(59,130,246,0.25); border-color: #3b82f6; color: #60a5fa; font-weight: 700; }
+.month-btn.action-done { background: rgba(16,185,129,0.25); border-color: #10b981; color: #34d399; }
+
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.modal-actions .btn { width: auto; }
+
+/* ===== SUMMARY SECTION ===== */
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.summary-big { font-family: 'Kanit', sans-serif; font-size: 48px; font-weight: 700; line-height: 1; }
+.summary-label { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+.summary-bar-row { display: flex; gap: 6px; align-items: center; margin-top: 14px; }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--accent3);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 999;
+  font-weight: 600;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* scrollbar */
+.modal::-webkit-scrollbar { width: 4px; }
+.modal::-webkit-scrollbar-thumb { background: var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡️</div>
+      <div>
+        <div class="logo-text">SAFETY PLAN</div>
+        <div class="logo-sub">Dashboard System</div>
+      </div>
+    </div>
+    <div class="year-selector">
+      <label>📅 ปีที่เลือก</label>
+      <select id="yearSelect" onchange="changeYear(this.value)">
+      </select>
+    </div>
+    <div id="yearInfoBar" style="margin-top:10px;background:rgba(255,255,255,0.07);border-radius:8px;padding:8px 10px;font-size:11px;">
+      <div style="color:#93c5fd;margin-bottom:4px;font-weight:600">📊 สถานะปีนี้</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span id="yibTotal" style="color:#e0f2fe">รายการ: <b>0</b></span>
+        <span id="yibDone" style="color:#86efac">สำเร็จ: <b>0</b></span>
+        <span id="yibPct" style="color:#fde68a">คืบหน้า: <b>0%</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">🔍 ตัวกรองข้อมูล</div>
+    <div class="filter-group">
+      <label>Type (ประเภทงาน)</label>
+      <select id="filterType" onchange="applyFilters()">
+        <option value="">-- ทั้งหมด --</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Description (คำค้น)</label>
+      <input type="text" id="filterDesc" placeholder="พิมพ์คำค้นหา..." oninput="applyFilters()">
+    </div>
+    <div class="filter-group">
+      <label>Status (สถานะ)</label>
+      <select id="filterStatus" onchange="applyFilters()">
+        <option value="">-- ทั้งหมด --</option>
+        <option value="done">✅ ดำเนินการแล้ว</option>
+        <option value="pending">⏳ ยังไม่ดำเนินการ</option>
+        <option value="partial">🔄 บางส่วน</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="resetFilters()">🔄 ล้างตัวกรอง</button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">⚡ จัดการข้อมูล</div>
+    <button class="btn btn-success" onclick="openAddModal()">➕ เพิ่มรายการใหม่</button>
+    <button class="btn" style="background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.25);margin-top:0" onclick="resetYearActions()">🔄 รีเซ็ต Action ปีนี้</button>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="sidebar-section-title" style="margin-bottom:8px;color:#93c5fd">📌 เมนูหลัก</div>
+    <div class="nav-item active" onclick="showSection('dashboard',this)">
+      <span class="nav-icon">📊</span> ภาพรวม Dashboard
+    </div>
+    <div class="nav-item" onclick="showSection('table',this)">
+      <span class="nav-icon">📋</span> ตารางแผนงาน
+    </div>
+    <div class="nav-item" onclick="showSection('summary',this)">
+      <span class="nav-icon">📈</span> สรุปผลการดำเนินงาน
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+  <div class="main-header">
+    <div>
+      <div class="main-title">Safety <span>Master Plan</span></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px">แผนการดำเนินงานด้านความปลอดภัย อาชีวอนามัยและสภาพแวดล้อมในการทำงาน</div>
+    </div>
+    <div class="header-actions">
+      <span id="currentYearBadge" style="background:rgba(29,111,164,0.1);border:1px solid rgba(29,111,164,0.3);color:var(--accent1);padding:6px 14px;border-radius:6px;font-family:'Kanit',sans-serif;font-size:15px;font-weight:700;"></span>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- DASHBOARD SECTION -->
+    <div id="section-dashboard" class="section active">
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <div class="kpi-icon">📋</div>
+          <div class="kpi-label">แผนงานทั้งหมด</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub">รายการในแผน</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-label">ดำเนินการแล้ว</div>
+          <div class="kpi-value" id="kpiDone">0</div>
+          <div class="kpi-sub">รายการที่สำเร็จ</div>
+        </div>
+        <div class="kpi-card yellow">
+          <div class="kpi-icon">⏳</div>
+          <div class="kpi-label">ยังไม่ดำเนินการ</div>
+          <div class="kpi-value" id="kpiPending">0</div>
+          <div class="kpi-sub">รายการที่รอ</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-icon">📊</div>
+          <div class="kpi-label">% ความสำเร็จ</div>
+          <div class="kpi-value" id="kpiPct">0%</div>
+          <div class="kpi-sub">Progress Rate</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">สัดส่วนตามประเภทงาน <span>Type Distribution</span></div>
+          <div class="chart-wrap"><canvas id="chartType"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">แผน vs ดำเนินการ รายเดือน <span>Monthly Plan vs Action</span></div>
+          <div class="chart-wrap"><canvas id="chartMonthly"></canvas></div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-title">📊 ความคืบหน้าตามประเภทงาน</div>
+        <div id="progressBars"></div>
+      </div>
+    </div>
+
+    <!-- TABLE SECTION -->
+    <div id="section-table" class="section">
+      <div class="table-section">
+        <div class="table-header">
+          <div class="table-header-title">📋 ตารางแผนงานความปลอดภัย</div>
+          <div style="font-size:12px;color:var(--text-muted)" id="tableCount">กำลังโหลด...</div>
+        </div>
+        <div class="table-wrap">
+          <table id="mainTable">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Type</th>
+                <th>Description (TH)</th>
+                <th>Description (EN)</th>
+                <th>Recipient</th>
+                <th>Frequency</th>
+                <th>แผนรายเดือน</th>
+                <th>Person</th>
+                <th>หมายเหตุ</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY SECTION -->
+    <div id="section-summary" class="section">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-big" id="sumTotal" style="color:var(--accent1)">0</div>
+          <div class="summary-label">📋 แผนงานทั้งหมด</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-big" id="sumDone" style="color:var(--accent3)">0</div>
+          <div class="summary-label">✅ ดำเนินการสำเร็จ</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-big" id="sumPending" style="color:var(--accent4)">0</div>
+          <div class="summary-label">⏳ ยังไม่ดำเนินการ</div>
+        </div>
+      </div>
+
+      <div class="table-section">
+        <div class="table-header">
+          <div class="table-header-title">✅ รายการที่ดำเนินการแล้ว</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No.</th><th>Type</th><th>Description</th><th>Person</th><th>เดือนที่ดำเนินการ</th><th>หมายเหตุ</th></tr>
+            </thead>
+            <tbody id="doneTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="table-section">
+        <div class="table-header">
+          <div class="table-header-title" style="color:var(--accent4)">⏳ รายการที่ยังไม่ดำเนินการ</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No.</th><th>Type</th><th>Description</th><th>Frequency</th><th>Person</th><th>หมายเหตุ</th></tr>
+            </thead>
+            <tbody id="pendingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- content-area -->
+</main>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">➕ เพิ่มรายการใหม่</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type (ประเภทงาน)</label>
+        <select id="fType">
+          <option>Safety Plan</option>
+          <option>Safety System</option>
+          <option>elctrical</option>
+          <option>emergency equipment</option>
+          <option>Emergency plan &amp; Response</option>
+          <option>Building Inspection</option>
+          <option>Equipment and Machine Inspection</option>
+          <option>Training  /Certificate /License</option>
+          <option>Law Update</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>No.</label>
+        <input type="number" id="fNo" placeholder="ลำดับ">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description (ภาษาไทย)</label>
+      <textarea id="fDescTH" rows="2" placeholder="รายละเอียดภาษาไทย..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Description (English)</label>
+      <textarea id="fDescEN" rows="2" placeholder="Description in English..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Recipient</label>
+        <input type="text" id="fRecipient" placeholder="Dept. of Labor, Internal...">
+      </div>
+      <div class="form-group">
+        <label>Frequency</label>
+        <input type="text" id="fFreq" placeholder="1 Time/Month, 1 Time/Year...">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Person in Charge</label>
+      <input type="text" id="fPerson" placeholder="Safety officer, Committee...">
+    </div>
+    <div class="form-group">
+      <label>หมายเหตุ / Remark</label>
+      <input type="text" id="fRemark" placeholder="หมายเหตุ...">
+    </div>
+    <div class="form-group">
+      <label>แผนรายเดือน (Plan) - คลิกเลือก</label>
+      <div class="month-grid" id="planMonths"></div>
+    </div>
+    <div class="form-group">
+      <label>ดำเนินการแล้ว (Action Done) - คลิกเลือก</label>
+      <div class="month-grid" id="actionMonths"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#f1f5f9;color:#64748b;border:1px solid var(--border);width:auto" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-success" onclick="saveRecord()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">✅ บันทึกสำเร็จ!</div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TYPE_COLORS = {
+  'Safety Plan': '#3b82f6',
+  'Safety System': '#7c3aed',
+  'elctrical': '#f59e0b',
+  'emergency equipment': '#ef4444',
+  'Emergency plan & Response': '#ec4899',
+  'Building Inspection': '#06b6d4',
+  'Equipment and Machine Inspection': '#84cc16',
+  'Training  /Certificate /License': '#10b981',
+  'Law Update': '#f97316',
+};
+const DEFAULT_TYPE_COLORS_ARR = ['#3b82f6','#7c3aed','#f59e0b','#ef4444','#ec4899','#06b6d4','#84cc16','#10b981','#f97316','#a78bfa'];
+
+// ✅ = plan marker, space/None = empty, any string = marked
+function hasPlan(v) { return v !== null && v !== undefined && String(v).trim() !== ''; }
+
+// Base data from the Excel (2026)
+const BASE_DATA_2026 = [
+  {no:1,type:'Safety Plan',descTH:'ประชุมความปลอดภัยประจำเดือน',descEN:'Safety committee monthly meeting',recipient:'Dept. of Labor / Law Y2022',freq:'1 Time/Month',person:'Committee',remark:'Last done: 18 Dec.24',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:2,type:'Safety Plan',descTH:'ตรวจสอบความปลอดภัยประจำเดือน',descEN:'Monthly Safety Patrol',recipient:'Dept. of Labor / Law Y2022',freq:'1 Time/Month',person:'Committee',remark:'',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:3,type:'Safety Plan',descTH:'คณะกรรมการความปลอดภัย',descEN:'Safety Committee',recipient:'Dept. of Labor / Law Y2022',freq:'Period 2 Year',person:'Safety officer',remark:'Election[will Expire18 Mar.26]',plan:[1,1,1,1,0,0,1,0,0,1,0,0],action:[0,0,1,1,0,0,0,0,0,0,0,0]},
+  {no:4,type:'Safety Plan',descTH:'รายงาน จปว.',descEN:'Safety report of safety profesional level to government.',recipient:'Dept. of Labor / Law Y2022',freq:'2 Time/Year (Within30Jan&30Jul)',person:'Safety officer',remark:'',plan:[1,0,0,1,0,0,1,0,0,1,0,0],action:[1,0,0,0,0,0,1,0,0,0,0,0]},
+  {no:5,type:'Safety Plan',descTH:'ส่งรายงาน สอ.1',descEN:'Send report of hazardous chemicals list & MSDS',recipient:'Dept. of Labor / Law Y2013',freq:'1 Time/Year (Within Jan[31])',person:'Safety officer',remark:'',plan:[1,0,0,0,0,0,0,0,0,0,0,0],action:[1,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:6,type:'Safety Plan',descTH:'ส่งรายงาน วอ./อก.7',descEN:'Send report of วอ./อก.7',recipient:'Industrial / Law Y2021',freq:'2 Time/Year',person:'Safety officer',remark:'',plan:[1,0,0,0,0,0,1,0,0,0,0,0],action:[0,0,0,0,1,0,0,1,0,0,0,0]},
+  {no:7,type:'Safety Plan',descTH:'ส่งรายงานสารเคมีอันตราย ≥1,000กก./ปี',descEN:'Report storage and used hazardard chemical ≥1,000Kg./Year',recipient:'Industrial / Law Y2023',freq:'1 Time/Year [Within April]',person:'Safety officer',remark:'',plan:[0,0,1,1,1,1,1,1,0,0,0,0],action:[1,0,0,0,0,0,1,0,0,0,0,0]},
+  {no:8,type:'Safety Plan',descTH:'แจ้งขึ้นทะเบียนเจ้าหน้าที่ความปลอดภัยทุกระดับ',descEN:'Registration and resignation of safety officer all level(30days)',recipient:'Dept. of Labor / Law Y2022',freq:'1 Time/Month',person:'PAD & Safety',remark:'Check every 3 Months',plan:[1,1,1,1,0,0,1,1,1,1,0,0],action:[0,0,0,0,0,0,1,0,0,0,0,0]},
+  {no:9,type:'Safety Plan',descTH:'ทบทวนคู่มือความปลอดภัย',descEN:'Safety Occupational Health and Work Environment Manual Review',recipient:'Dept. of Labor / Law Y2022',freq:'2 Time/Year (Every 6Month)',person:'Safety officer',remark:'',plan:[0,0,1,1,0,0,0,0,1,1,0,0],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:10,type:'Safety System',descTH:'การปฏิบัติตามระบบการจัดการความปลอดภัย PSM',descEN:'Process safety management System(PSM) Follow up',recipient:'IEAT / Law Y2021',freq:'1 Time/Year',person:'Safety officer',remark:'PSM Follow up, Int./Ext. Audit',plan:[0,1,1,0,0,0,0,1,0,0,0,0],action:[0,0,1,1,0,0,0,0,1,0,0,0]},
+  {no:11,type:'Safety System',descTH:'อบรมระบบการจัดการความปลอดภัย PSM 14 ข้อ',descEN:'Training Process safety management System(PSM) 14 Element',recipient:'IEAT / Law Y2021',freq:'New Employee',person:'Safety officer',remark:'PSM 14 Element Training',plan:[0,1,0,1,1,1,1,1,1,1,0,0],action:[0,0,1,1,1,1,1,0,0,0,0,0]},
+  {no:12,type:'Safety System',descTH:'ตรวจสอบการจัดการสารเคมีในโรงงาน',descEN:'Audit chemical management in the factory',recipient:'Industrial / Law Y2022',freq:'1 Time/Year',person:'Safety',remark:'W1&W2',plan:[0,0,0,1,0,0,0,0,1,0,0,0],action:[0,0,1,1,0,0,0,0,0,0,0,0]},
+  {no:13,type:'Safety System',descTH:'ตรวจสภาพแวดล้อม (ความร้อน, แสงสว่าง, เสียง)',descEN:'Work place monitoring (Heat, Light, Noise)',recipient:'Dept. of Labor / Law Y2016',freq:'1 Time/Year',person:'PAD & Safety',remark:'W1&W2',plan:[0,0,1,1,0,0,0,0,0,0,0,0],action:[0,0,1,1,0,0,0,0,0,0,0,0]},
+  {no:14,type:'Safety System',descTH:'รายงานผลตรวจสภาพแวดล้อม',descEN:'Report result of Work place monitoring (Heat, Light, Noise)',recipient:'Dept. of Labor / Law Y2018',freq:'1 Time/Year',person:'PAD & Safety',remark:'W1&W2',plan:[0,0,1,1,1,0,0,0,0,1,0,0],action:[0,0,1,1,1,0,0,0,0,0,0,0]},
+  {no:15,type:'Safety System',descTH:'ตรวจวัดสารเคมีในพื้นที่ทำงาน',descEN:'Work place monitoring (Chemical)',recipient:'Dept. of Labor / Law Y2016',freq:'1 Time/Year',person:'PAD & Safety',remark:'W1&W2',plan:[0,0,1,1,0,0,0,0,0,1,0,0],action:[0,0,1,1,0,0,0,0,0,0,0,0]},
+  {no:16,type:'Safety System',descTH:'รายงานผลตรวจวัดสารเคมี',descEN:'Report result of Work place monitoring (Chemical)',recipient:'Dept. of Labor / Law Y2016',freq:'1 Time/Year',person:'PAD & Safety',remark:'[สอ.3]',plan:[0,0,1,1,1,0,0,0,0,1,0,0],action:[0,0,1,1,1,0,0,0,0,0,0,0]},
+  {no:17,type:'Safety System',descTH:'ตรวจวัดคุณภาพอากาศจากปล่องระบาย',descEN:'Air emission from stack',recipient:'IEAT, Industrial / Law Y2015',freq:'2 Time/Year',person:'PAD',remark:'W1&W2',plan:[0,0,1,1,0,0,0,0,0,1,0,0],action:[0,0,1,1,0,0,0,0,0,0,0,0]},
+  {no:18,type:'Safety System',descTH:'ตรวจสุขภาพประจำปี',descEN:'Annual health check up',recipient:'Dept. of Labor / Law Y2020',freq:'1 Time/Year',person:'PAD & Safety',remark:'Set new Program for Y2025',plan:[0,0,1,0,0,0,0,0,0,0,0,0],action:[0,0,1,1,0,0,0,0,0,0,0,0]},
+  {no:19,type:'Safety System',descTH:'ส่งรายงานผลตรวจสุขภาพที่ผิดปกติ',descEN:'Send an annual health examination abnormal from work result report',recipient:'Dept. of Labor / Law Y2020',freq:'1 Time/Year',person:'PAD & Safety',remark:'[จสผ.1] Health Abnormal Report',plan:[0,0,0,1,1,0,0,0,0,0,0,0],action:[0,0,0,1,1,1,0,0,0,0,0,0]},
+  {no:20,type:'elctrical',descTH:'ตรวจสอบไฟฟ้าประจำปี',descEN:'Electrical inspection',recipient:'Internal / Dept. of Labor',freq:'1 Time/Year',person:'MTN. with Safety',remark:'W1&W2',plan:[0,0,1,1,0,0,0,0,0,0,0,0],action:[0,1,1,0,0,0,0,0,0,0,0,0]},
+  {no:21,type:'emergency equipment',descTH:'ทดสอบและตรวจสอบระบบสัญญาณแจ้งเพลิงไหม้',descEN:'Test & Inspection fire alarm systems',recipient:'Internal / Dept. of Labor',freq:'1 Time/Year',person:'MTN. with Safety',remark:'W1&W2',plan:[0,0,1,1,0,0,0,0,0,0,0,0],action:[0,1,1,1,1,1,0,0,0,0,0,0]},
+  {no:22,type:'emergency equipment',descTH:'ตรวจเช็คถังดับเพลิง',descEN:'Check the fire extinguisher',recipient:'Industrial & Dept. of Labor',freq:'1 Time/Month',person:'Safety officer',remark:'W1&W2',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,1,0,0,0,0]},
+  {no:23,type:'emergency equipment',descTH:'ตรวจเช็คทรายดูดซับ',descEN:'Check the absorbent sand',recipient:'Industrial & Dept. of Labor',freq:'1 Time/Month',person:'Safety officer',remark:'W1&W2',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,1,0,0,0,0]},
+  {no:24,type:'emergency equipment',descTH:'ตรวจสอบ Fire Pump ประจำสัปดาห์',descEN:'Weekly Check fire pump and operating test',recipient:'Industrial & Dept. of Labor',freq:'1 Time/Week',person:'Safety officer',remark:'SPA,SPC,SP7(W2)',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:25,type:'Emergency plan & Response',descTH:'ทบทวนแผนฉุกเฉิน',descEN:'Review Emergency Plan',recipient:'Internal',freq:'1 Time/Year',person:'Safety officer',remark:'',plan:[0,0,0,0,0,0,1,0,0,0,0,0],action:[0,0,0,0,0,1,1,1,0,0,0,0]},
+  {no:26,type:'Emergency plan & Response',descTH:'อบรมดับเพลิงเบื้องต้น',descEN:'Fire basic training',recipient:'Dept. of Labor',freq:'1 Time/Year',person:'Safety officer',remark:'Lecture from Pluakdaeng',plan:[0,0,0,0,0,0,0,0,1,1,0,0],action:[0,0,0,0,0,0,0,0,1,0,0,0]},
+  {no:27,type:'Emergency plan & Response',descTH:'การฝึกซ้อมอพยพหนีไฟประจำปี',descEN:'Emergency Fire drill and evacuation',recipient:'Dept. of Labor / Law Y2012',freq:'1 Time/Year',person:'Safety officer',remark:'',plan:[0,0,0,0,0,0,0,0,1,1,0,0],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:28,type:'Emergency plan & Response',descTH:'การฝึกซ้อมสารเคมีหกรั่วไหล',descEN:'Emergency Plan drills in case of chemical leak',recipient:'Dept. of Labor / Law Y2013',freq:'1 Time/Year',person:'Safety officer',remark:'W1&W2',plan:[0,0,0,0,0,0,1,0,1,0,0,0],action:[0,0,0,0,1,1,0,1,1,0,0,0]},
+  {no:29,type:'Emergency plan & Response',descTH:'การฝึกซ้อมแผนฉุกเฉิน LPG/Propane รั่วไหล',descEN:'Emergency plan drills in case of LPG/Propane Gas leakage',recipient:'Dept. of Labor / Law Y2013',freq:'1 Time/Year',person:'Safety officer',remark:'',plan:[0,0,0,0,0,0,0,0,0,1,0,0],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:30,type:'Building Inspection',descTH:'ตรวจสอบอาคารประจำปี',descEN:'Building Yearly Inspection',recipient:'IEAT / Law Y2005',freq:'1 Time/Year',person:'MTN., Safety, PRD',remark:'W1&W2',plan:[0,0,0,0,0,0,1,1,0,1,1,0],action:[0,0,0,0,0,0,1,1,1,0,0,0]},
+  {no:31,type:'Equipment and Machine Inspection',descTH:'ตรวจสอบลิฟท์ส่งของประจำเดือน',descEN:'Monthly Inspection of safety and operation of Lift',recipient:'Dept. of Labor / Law Y2021',freq:'1 Time/Month',person:'PAD with MTN',remark:'SPA Canteen',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,0,1,0,0,0]},
+  {no:32,type:'Equipment and Machine Inspection',descTH:'ทดสอบชิ้นส่วนลิฟท์ประจำปี',descEN:'Yearly Testing part and equipment of Lift',recipient:'Dept. of Labor / Law Y2021',freq:'1 Time/Year',person:'PAD. With MTN',remark:'PAD.Plan/Keep original report',plan:[0,0,0,0,0,0,1,1,0,1,0,0],action:[0,0,0,0,0,0,1,1,1,0,0,0]},
+  {no:33,type:'Equipment and Machine Inspection',descTH:'ตรวจสภาพหม้อไอน้ำประจำปี',descEN:'Yearly Boiler Inspection',recipient:'Industrial & Dept. of Labor',freq:'1 Time/Year',person:'MTN. Action',remark:'MTN.Plan/Keep inspection report',plan:[0,0,0,0,0,0,1,1,1,1,0,0],action:[0,0,0,0,0,0,1,1,1,0,0,0]},
+  {no:34,type:'Equipment and Machine Inspection',descTH:'ตรวจสอบและทดสอบปั้นจั่น',descEN:'Crane Inspection and load test',recipient:'Dept. of Labor / Law Y2021',freq:'2 Time/Year',person:'MTN. Action',remark:'MTN.Plan/Keep original report',plan:[0,0,1,1,1,1,0,0,0,1,1,0],action:[0,0,0,1,1,0,0,0,0,0,0,0]},
+  {no:35,type:'Equipment and Machine Inspection',descTH:'ตรวจสอบรถโฟล์คลิฟท์ประจำปี',descEN:'Yearly Forklift Inspection',recipient:'Dept. of Labor / Law Y2021',freq:'1 Time/Year',person:'RCM. with Safety',remark:'RCM..Plan/Keep original report',plan:[0,0,1,1,1,1,0,0,1,1,1,0],action:[0,0,0,1,1,1,0,0,0,0,0,0]},
+  {no:36,type:'Training  /Certificate /License',descTH:'อบรมพนักงานเข้างานใหม่',descEN:'Orientation for new employee',recipient:'Internal',freq:'Start work',person:'Safety officer',remark:'New employee(All level&Subcon.)',plan:[0,0,0,0,1,0,1,0,0,0,0,0],action:[0,0,0,0,0,0,1,0,0,0,0,0]},
+  {no:37,type:'Training  /Certificate /License',descTH:'อบรมพนักงานใหม่ตามกฎหมาย 6 ชม.',descEN:'New employee Training 6 hrs. Safety occupational health',recipient:'Dept. of Labor / Law Y2012',freq:'Start work',person:'Safety officer',remark:'If have new commer',plan:[0,0,0,0,0,0,1,0,0,1,0,0],action:[0,0,0,0,0,0,1,0,0,1,0,0]},
+  {no:38,type:'Training  /Certificate /License',descTH:'อบรมซ้ำพนักงานเปลี่ยนงาน 3 ชม.',descEN:'New employee Training 3 hrs. Risk factor from work',recipient:'Dept. of Labor / Law Y2012',freq:'Change work',person:'Safety officer',remark:'If have move/transfer',plan:[0,0,0,0,0,0,0,0,0,1,0,0],action:[0,0,0,0,0,0,0,0,0,1,0,0]},
+  {no:39,type:'Training  /Certificate /License',descTH:'การฝึกอบรมเพิ่มเติม จป.วิชาชีพ (12ชม.)',descEN:'Additional safety training for Safety Officer (12hrs.)',recipient:'Dept. of Labor / Law Y2022',freq:'1 Time/Year',person:'Safety officer',remark:'Official Report of Safety officer',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:40,type:'Training  /Certificate /License',descTH:'อบรมเจ้าหน้าที่ความปลอดภัยระดับบริหาร',descEN:'Safety officer Management Training(Manager up)',recipient:'Dept. of Labor / Law Y2022',freq:'New Management',person:'Safety officer',remark:'If have new promote',plan:[1,1,1,1,1,0,1,1,1,1,1,1],action:[0,0,0,1,0,1,1,0,0,0,0,0]},
+  {no:41,type:'Training  /Certificate /License',descTH:'อบรมเจ้าหน้าที่ความปลอดภัยระดับหัวหน้างาน',descEN:'Safety officer Supervisor Training(Foreman-Asst.Manager)',recipient:'Dept. of Labor / Law Y2022',freq:'New or Before Promote',person:'Safety officer',remark:'New Foreman before promote',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,1,0,1,1,0,0,0,0,0]},
+  {no:42,type:'Training  /Certificate /License',descTH:'อบรมพิเศษ Safety Control หัวหน้างาน',descEN:'Special Training, Safety control for Section Head',recipient:'Internal',freq:'',person:'Safety officer',remark:'Existing FM & New Foreman',plan:[1,1,1,0,1,1,1,1,0,0,0,0],action:[0,1,0,0,0,0,1,1,0,0,0,0]},
+  {no:43,type:'Training  /Certificate /License',descTH:'อบรมคณะกรรมการความปลอดภัย คปอ.',descEN:'Safety committee training',recipient:'Dept. of Labor / Law Y2022',freq:'Term 2 Year',person:'Safety officer',remark:'If have new safety committee',plan:[1,0,0,0,0,0,0,0,0,0,0,0],action:[0,1,1,1,1,0,0,0,0,0,0,0]},
+  {no:44,type:'Training  /Certificate /License',descTH:'อบรมดับเพลิงขั้นสูงสำหรับทีมผจญเพลิง',descEN:'Advance Fire Fighting Training For Fire Fighting Team',recipient:'Internal / Fire Fighting',freq:'Every 3 Years',person:'Safety officer',remark:'Fire Fighting Team',plan:[1,0,0,0,1,1,1,1,1,0,0,0],action:[0,0,0,0,1,1,0,0,1,0,0,0]},
+  {no:45,type:'Training  /Certificate /License',descTH:'อบรมการปฐมพยาบาลเบื้องต้นและ AED',descEN:'First aid, AED Training',recipient:'Internal',freq:'1 Time/Year',person:'Safety officer',remark:'Leturer from professional Nurse',plan:[0,0,0,0,0,1,1,0,1,0,0,0],action:[0,0,0,0,0,1,1,0,1,0,0,0]},
+  {no:46,type:'Training  /Certificate /License',descTH:'อบรมความปลอดภัยสารเคมีอันตราย',descEN:'Chemical Training & Re-Training',recipient:'Dept. of Labor / Industrial',freq:'1 Time/Year',person:'Safety officer',remark:'NSSPT Safety Training, Target 108 Persons',plan:[0,0,0,0,0,0,1,0,0,0,0,0],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:47,type:'Training  /Certificate /License',descTH:'อบรมอนุรักษ์การได้ยินประจำปี',descEN:'Training about hearing conservation program',recipient:'Dept. of Labor / Law Y2018',freq:'1 Time/Year',person:'Safety officer',remark:'Internal Training',plan:[0,0,0,0,0,1,0,0,0,0,0,1],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:48,type:'Training  /Certificate /License',descTH:'อบรมโรคจากการประกอบอาชีพแก่ลูกจ้างทุกคน',descEN:'Occupational and environmental disease training for all employees',recipient:'Dept. of Labor / Law Y2022',freq:'1 Time/Year',person:'Safety officer',remark:'Target 270 persons',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,1,0,0,0,0,0,1,0,0,0,0]},
+  {no:49,type:'Training  /Certificate /License',descTH:'อบรม Anzen Dojo พนักงาน NSSPT และ Subcon',descEN:'Special Training, Anzen Dojo Training for NSSPT Employee and Subcontractor',recipient:'Internal [28Group/Year]',freq:'1 Time/Week',person:'Safety officer',remark:'Target 270 persons',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,1,0,0,0,0]},
+  {no:50,type:'Law Update',descTH:'อัพเดทกฎหมายความปลอดภัย',descEN:'Safety Law update',recipient:'Internal',freq:'1 Time/Month',person:'Safety officer',remark:'',plan:[1,1,1,1,1,1,1,1,1,1,1,1],action:[0,0,0,0,0,0,0,0,0,0,0,0]},
+  {no:51,type:'Law Update',descTH:'ประเมินความสอดคล้องของกฎหมายความปลอดภัย',descEN:'Summary evaluation of Law evaluate the consistency of the Safety Law',recipient:'Internal',freq:'2 Time/Year',person:'Safety officer',remark:'',plan:[0,0,0,0,1,0,0,0,0,0,1,0],action:[0,0,0,0,1,1,1,0,0,0,0,0]},
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let currentYear = 2026;
+let records = {};      // { year: [...] }
+let editingId = null;
+let chartType = null;
+let chartMonthly = null;
+
+// Plan month selections in modal
+let modalPlanMonths = [0,0,0,0,0,0,0,0,0,0,0,0];
+let modalActionMonths = [0,0,0,0,0,0,0,0,0,0,0,0];
+
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+  // Build year selector 2025–3000
+  const sel = document.getElementById('yearSelect');
+  for (let y = 2025; y <= 3000; y++) {
+    const o = document.createElement('option');
+    o.value = y;
+    o.text = `ปี ${y} (${y+543})`;
+    if (y === 2026) o.selected = true;
+    sel.appendChild(o);
+  }
+  // Load data
+  const saved = localStorage.getItem('safetyData');
+  if (saved) {
+    records = JSON.parse(saved);
+  }
+  // Pre-populate base data for every year 2025-3000 not yet saved
+  // 2026 keeps original action data; all other years start with blank actions
+  for (var y = 2025; y <= 3000; y++) {
+    if (!records[y]) {
+      records[y] = JSON.parse(JSON.stringify(BASE_DATA_2026)).map(function(r) {
+        var rec = JSON.parse(JSON.stringify(r));
+        if (y !== 2026) rec.action = [0,0,0,0,0,0,0,0,0,0,0,0];
+        return rec;
+      });
+    }
+  }
+  saveData();
+
+  // Build type filter options
+  buildTypeFilter();
+  buildModalMonthGrids();
+  changeYear(2026);
+}
+
+function buildTypeFilter() {
+  const sel = document.getElementById('filterType');
+  const types = Object.keys(TYPE_COLORS);
+  types.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.text = t;
+    sel.appendChild(o);
+  });
+}
+
+function buildModalMonthGrids() {
+  ['planMonths','actionMonths'].forEach((id,gi) => {
+    const container = document.getElementById(id);
+    container.innerHTML = '';
+    MONTHS.forEach((m, i) => {
+      const div = document.createElement('div');
+      div.className = 'month-checkbox';
+      div.innerHTML = `<div class="month-btn" id="${id}_${i}" onclick="toggleMonth('${id}',${i})">${m}</div><span>${m}</span>`;
+      container.appendChild(div);
+    });
+  });
+}
+
+function toggleMonth(gridId, idx) {
+  const arr = gridId === 'planMonths' ? modalPlanMonths : modalActionMonths;
+  arr[idx] = arr[idx] ? 0 : 1;
+  const el = document.getElementById(`${gridId}_${idx}`);
+  el.classList.toggle('selected', arr[idx] === 1);
+  if (gridId === 'actionMonths') el.classList.toggle('action-done', arr[idx] === 1);
+}
+
+function refreshMonthBtns() {
+  MONTHS.forEach((m, i) => {
+    const pe = document.getElementById(`planMonths_${i}`);
+    const ae = document.getElementById(`actionMonths_${i}`);
+    if (pe) { pe.className = 'month-btn' + (modalPlanMonths[i] ? ' selected' : ''); }
+    if (ae) { ae.className = 'month-btn' + (modalActionMonths[i] ? ' selected action-done' : ''); }
+  });
+}
+
+// ============================================================
+//  YEAR CHANGE
+// ============================================================
+function changeYear(y) {
+  currentYear = parseInt(y);
+  document.getElementById('currentYearBadge').textContent = `ปี ${y} (${parseInt(y)+543})`;
+  if (!records[currentYear]) {
+    // New year: clone base data with blank actions
+    records[currentYear] = JSON.parse(JSON.stringify(BASE_DATA_2026)).map(function(r) {
+      var rec = JSON.parse(JSON.stringify(r));
+      rec.action = [0,0,0,0,0,0,0,0,0,0,0,0];
+      return rec;
+    });
+    saveData();
+  }
+  buildTypeFilter2();
+  applyFilters();
+  renderCharts();
+  renderSummary();
+  updateYearInfoBar();
+}
+
+function updateYearInfoBar() {
+  var data = records[currentYear] || [];
+  var total = data.length;
+  var done = data.filter(function(r){ return getStatus(r)==='done'; }).length;
+  var pct = total > 0 ? Math.round(done/total*100) : 0;
+  var t = document.getElementById('yibTotal');
+  var d = document.getElementById('yibDone');
+  var p = document.getElementById('yibPct');
+  if (t) t.innerHTML = 'รายการ: <b>' + total + '</b>';
+  if (d) d.innerHTML = 'สำเร็จ: <b>' + done + '</b>';
+  if (p) p.innerHTML = 'คืบหน้า: <b>' + pct + '%</b>';
+}
+
+function buildTypeFilter2() {
+  const sel = document.getElementById('filterType');
+  // Get types in current year
+  const data = records[currentYear] || [];
+  const types = [...new Set(data.map(r=>r.type).filter(Boolean))];
+  // rebuild
+  sel.innerHTML = '<option value="">-- ทั้งหมด --</option>';
+  types.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.text = t;
+    sel.appendChild(o);
+  });
+}
+
+function getFilteredData() {
+  const typeF = document.getElementById('filterType').value;
+  const descF = document.getElementById('filterDesc').value.toLowerCase();
+  const statusF = document.getElementById('filterStatus').value;
+  return (records[currentYear] || []).filter(r => {
+    if (typeF && r.type !== typeF) return false;
+    if (descF && !((r.descTH||'').toLowerCase().includes(descF) || (r.descEN||'').toLowerCase().includes(descF))) return false;
+    if (statusF) {
+      const st = getStatus(r);
+      if (statusF === 'done' && st !== 'done') return false;
+      if (statusF === 'pending' && st !== 'pending') return false;
+      if (statusF === 'partial' && st !== 'partial') return false;
+    }
+    return true;
+  });
+}
+
+function getStatus(r) {
+  const planTotal = (r.plan||[]).filter(v=>v).length;
+  const actionTotal = (r.action||[]).filter(v=>v).length;
+  if (planTotal === 0) return 'pending';
+  if (actionTotal === 0) return 'pending';
+  if (actionTotal >= planTotal) return 'done';
+  return 'partial';
+}
+
+function resetFilters() {
+  document.getElementById('filterType').value = '';
+  document.getElementById('filterDesc').value = '';
+  document.getElementById('filterStatus').value = '';
+  applyFilters();
+}
+
+// ============================================================
+//  RENDER TABLE
+// ============================================================
+function applyFilters() {
+  const data = getFilteredData();
+  renderTable(data);
+  renderKPI(data);
+  renderProgress(data);
+  renderSummary();
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  document.getElementById('tableCount').textContent = `แสดง ${data.length} รายการ`;
+
+  data.forEach((r, idx) => {
+    const st = getStatus(r);
+    const stBadge = st === 'done'
+      ? '<span class="badge badge-green">✅ สำเร็จ</span>'
+      : st === 'partial'
+        ? '<span class="badge badge-yellow">🔄 บางส่วน</span>'
+        : '<span class="badge badge-gray">⏳ รอ</span>';
+
+    const planCells = MONTHS.map((m,i) => {
+      const has = (r.plan||[])[i];
+      const done = (r.action||[])[i];
+      if (done) return `<span class="month-cell month-done" title="${m} - ดำเนินการแล้ว">✓</span>`;
+      if (has) return `<span class="month-cell month-plan" title="${m} - มีแผน">●</span>`;
+      return `<span class="month-cell month-empty" title="${m}">·</span>`;
+    }).join('');
+
+    const typeColor = TYPE_COLORS[r.type] || '#94a3b8';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${r.no||'-'}</b></td>
+      <td><span class="badge" style="background:${typeColor}22;color:${typeColor};border:1px solid ${typeColor}44;font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;display:inline-block;white-space:nowrap">${r.type||'-'}</span></td>
+      <td style="max-width:180px;font-size:11px;line-height:1.4">${r.descTH||'-'}</td>
+      <td style="max-width:160px;font-size:11px;color:var(--text-dim);line-height:1.4">${r.descEN||'-'}</td>
+      <td style="font-size:11px;color:var(--text-dim)">${r.recipient||'-'}</td>
+      <td style="font-size:11px;white-space:nowrap">${r.freq||'-'}</td>
+      <td style="white-space:nowrap">${planCells}</td>
+      <td style="font-size:11px">${r.person||'-'}</td>
+      <td style="font-size:11px;color:var(--text-muted);max-width:150px">${r.remark||'-'}</td>
+      <td>${stBadge}</td>
+      <td style="white-space:nowrap">
+        <button class="action-btn action-edit" onclick="openEditModal(${idx})">✏️ แก้ไข</button>
+        <button class="action-btn action-delete" onclick="deleteRecord(${idx})">🗑️</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+//  KPI
+// ============================================================
+function renderKPI(data) {
+  const total = data.length;
+  const done = data.filter(r=>getStatus(r)==='done').length;
+  const pending = data.filter(r=>getStatus(r)==='pending').length;
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiDone').textContent = done;
+  document.getElementById('kpiPending').textContent = pending;
+  document.getElementById('kpiPct').textContent = pct + '%';
+}
+
+// ============================================================
+//  PROGRESS BARS
+// ============================================================
+function renderProgress(data) {
+  const container = document.getElementById('progressBars');
+  const types = [...new Set(data.map(r=>r.type).filter(Boolean))];
+  container.innerHTML = '';
+  types.forEach(type => {
+    const group = data.filter(r=>r.type===type);
+    const done = group.filter(r=>getStatus(r)==='done').length;
+    const pct = group.length > 0 ? Math.round(done/group.length*100) : 0;
+    const color = TYPE_COLORS[type] || '#94a3b8';
+    container.innerHTML += `
+      <div class="progress-row">
+        <div class="progress-info">
+          <span class="progress-name">${type} (${done}/${group.length})</span>
+          <span class="progress-pct" style="color:${color}">${pct}%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${color},${color}88)"></div>
+        </div>
+      </div>`;
+  });
+}
+
+// ============================================================
+//  CHARTS
+// ============================================================
+function renderCharts() {
+  const data = records[currentYear] || [];
+
+  // Type distribution
+  const typeCounts = {};
+  data.forEach(r => { typeCounts[r.type] = (typeCounts[r.type]||0) + 1; });
+  const types = Object.keys(typeCounts);
+  const counts = types.map(t=>typeCounts[t]);
+  const colors = types.map((t,i) => TYPE_COLORS[t] || DEFAULT_TYPE_COLORS_ARR[i%10]);
+
+  if (chartType) chartType.destroy();
+  const ctx1 = document.getElementById('chartType').getContext('2d');
+  chartType = new Chart(ctx1, {
+    type: 'doughnut',
+    data: { labels: types, datasets: [{ data: counts, backgroundColor: colors.map(c=>c+'99'), borderColor: colors, borderWidth: 2 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 10, family: 'Sarabun' }, boxWidth: 12, padding: 8 } } }
+    }
+  });
+
+  // Monthly plan vs action
+  const planByMonth = Array(12).fill(0);
+  const actionByMonth = Array(12).fill(0);
+  data.forEach(r => {
+    (r.plan||[]).forEach((v,i) => { if(v) planByMonth[i]++; });
+    (r.action||[]).forEach((v,i) => { if(v) actionByMonth[i]++; });
+  });
+
+  if (chartMonthly) chartMonthly.destroy();
+  const ctx2 = document.getElementById('chartMonthly').getContext('2d');
+  chartMonthly = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: MONTHS,
+      datasets: [
+        { label: 'Plan', data: planByMonth, backgroundColor: 'rgba(59,130,246,0.5)', borderColor: '#3b82f6', borderWidth: 2, borderRadius: 4 },
+        { label: 'Action Done', data: actionByMonth, backgroundColor: 'rgba(16,185,129,0.5)', borderColor: '#10b981', borderWidth: 2, borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11, family: 'Sarabun' }, boxWidth: 12 } } },
+      scales: {
+        x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(226,232,240,0.8)' } },
+        y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(226,232,240,0.8)' }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+// ============================================================
+//  SUMMARY
+// ============================================================
+function renderSummary() {
+  const data = records[currentYear] || [];
+  const done = data.filter(r=>getStatus(r)==='done');
+  const pending = data.filter(r=>getStatus(r)!=='done');
+
+  document.getElementById('sumTotal').textContent = data.length;
+  document.getElementById('sumDone').textContent = done.length;
+  document.getElementById('sumPending').textContent = pending.length;
+
+  // Done table
+  const doneBody = document.getElementById('doneTableBody');
+  doneBody.innerHTML = '';
+  done.forEach((r,i) => {
+    const months = MONTHS.filter((_,idx)=>(r.action||[])[idx]).join(', ');
+    doneBody.innerHTML += `<tr>
+      <td>${r.no||i+1}</td>
+      <td><span class="badge badge-blue" style="font-size:9px">${r.type||''}</span></td>
+      <td style="font-size:11px">${r.descTH||r.descEN||'-'}</td>
+      <td style="font-size:11px">${r.person||'-'}</td>
+      <td><span class="badge badge-green" style="font-size:10px">${months||'-'}</span></td>
+      <td style="font-size:11px;color:var(--text-muted)">${r.remark||'-'}</td>
+    </tr>`;
+  });
+  if (done.length === 0) doneBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">ยังไม่มีรายการที่สำเร็จ</td></tr>';
+
+  // Pending table
+  const pendBody = document.getElementById('pendingTableBody');
+  pendBody.innerHTML = '';
+  pending.forEach((r,i) => {
+    pendBody.innerHTML += `<tr>
+      <td>${r.no||i+1}</td>
+      <td><span class="badge badge-blue" style="font-size:9px">${r.type||''}</span></td>
+      <td style="font-size:11px">${r.descTH||r.descEN||'-'}</td>
+      <td style="font-size:11px">${r.freq||'-'}</td>
+      <td style="font-size:11px">${r.person||'-'}</td>
+      <td style="font-size:11px;color:var(--text-muted)">${r.remark||'-'}</td>
+    </tr>`;
+  });
+  if (pending.length === 0) pendBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">ดำเนินการครบทุกรายการแล้ว 🎉</td></tr>';
+}
+
+// ============================================================
+//  MODAL
+// ============================================================
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = '➕ เพิ่มรายการใหม่';
+  document.getElementById('fType').value = 'Safety Plan';
+  document.getElementById('fNo').value = '';
+  document.getElementById('fDescTH').value = '';
+  document.getElementById('fDescEN').value = '';
+  document.getElementById('fRecipient').value = '';
+  document.getElementById('fFreq').value = '';
+  document.getElementById('fPerson').value = '';
+  document.getElementById('fRemark').value = '';
+  modalPlanMonths = [0,0,0,0,0,0,0,0,0,0,0,0];
+  modalActionMonths = [0,0,0,0,0,0,0,0,0,0,0,0];
+  refreshMonthBtns();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditModal(idx) {
+  const data = getFilteredData();
+  const r = data[idx];
+  // Find real index in records
+  const realIdx = (records[currentYear]||[]).findIndex(x=>x===r);
+  editingId = realIdx;
+
+  document.getElementById('modalTitle').textContent = '✏️ แก้ไขรายการ';
+  document.getElementById('fType').value = r.type||'Safety Plan';
+  document.getElementById('fNo').value = r.no||'';
+  document.getElementById('fDescTH').value = r.descTH||'';
+  document.getElementById('fDescEN').value = r.descEN||'';
+  document.getElementById('fRecipient').value = r.recipient||'';
+  document.getElementById('fFreq').value = r.freq||'';
+  document.getElementById('fPerson').value = r.person||'';
+  document.getElementById('fRemark').value = r.remark||'';
+  modalPlanMonths = [...(r.plan||[0,0,0,0,0,0,0,0,0,0,0,0])];
+  modalActionMonths = [...(r.action||[0,0,0,0,0,0,0,0,0,0,0,0])];
+  refreshMonthBtns();
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function saveRecord() {
+  const rec = {
+    type: document.getElementById('fType').value,
+    no: parseInt(document.getElementById('fNo').value)||0,
+    descTH: document.getElementById('fDescTH').value,
+    descEN: document.getElementById('fDescEN').value,
+    recipient: document.getElementById('fRecipient').value,
+    freq: document.getElementById('fFreq').value,
+    person: document.getElementById('fPerson').value,
+    remark: document.getElementById('fRemark').value,
+    plan: [...modalPlanMonths],
+    action: [...modalActionMonths],
+  };
+
+  if (!records[currentYear]) records[currentYear] = [];
+
+  if (editingId !== null && editingId >= 0) {
+    records[currentYear][editingId] = rec;
+  } else {
+    records[currentYear].push(rec);
+  }
+
+  saveData();
+  closeModal();
+  buildTypeFilter2();
+  applyFilters();
+  renderCharts();
+  renderSummary();
+  showToast('💾 บันทึกข้อมูลสำเร็จ!');
+}
+
+function deleteRecord(idx) {
+  if (!confirm('ต้องการลบรายการนี้?')) return;
+  const data = getFilteredData();
+  const r = data[idx];
+  const realIdx = (records[currentYear]||[]).findIndex(x=>x===r);
+  if (realIdx >= 0) {
+    records[currentYear].splice(realIdx, 1);
+    saveData();
+    applyFilters();
+    renderCharts();
+    renderSummary();
+    showToast('🗑️ ลบรายการแล้ว', '#ef4444');
+  }
+}
+
+function saveData() {
+  try { localStorage.setItem('safetyData', JSON.stringify(records)); } catch(e) {}
+}
+
+function resetYearActions() {
+  if (!confirm(`ต้องการล้างข้อมูล Action ทั้งหมดในปี ${currentYear} ?
+ข้อมูล Plan จะยังคงอยู่ แต่สถานะ Action จะถูกรีเซ็ตเป็น 0 ทั้งหมด`)) return;
+  (records[currentYear] || []).forEach(function(r) {
+    r.action = [0,0,0,0,0,0,0,0,0,0,0,0];
+  });
+  saveData();
+  applyFilters();
+  renderCharts();
+  renderSummary();
+  showToast(`🔄 รีเซ็ต Action ปี ${currentYear} แล้ว`, '#f59e0b');
+}
+
+// ============================================================
+//  NAV
+// ============================================================
+function showSection(name, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  if (name === 'summary') renderSummary();
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg, color='#10b981') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+//  CLOSE MODAL ON OVERLAY CLICK
+// ============================================================
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+// ============================================================
+//  START
+// ============================================================
+init();
+</script>
+</body>
+</html>
